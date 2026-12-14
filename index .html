@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPortal - Portal Pembelajaran Guru Modern</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        },
+                        warm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Layout Utama -->
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Overlay Mobile Sidebar -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden backdrop-blur-xs transition-opacity"></div>
+
+        <!-- Sidebar Navigasi -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col justify-between">
+            <div>
+                <!-- Logo Brand -->
+                <div class="h-16 flex items-center justify-between px-6 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-lg tracking-tight text-slate-900">Edu<span class="text-brand-600">Portal</span></span>
+                            <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider">Ruang Kerja Guru</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Menu Navigasi -->
+                <nav class="p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-50 text-brand-700">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Dashboard Kelas</span>
+                    </button>
+                    <button onclick="switchTab('materi')" id="nav-materi" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                        <span>Materi Pembelajaran</span>
+                    </button>
+                    <button onclick="switchTab('kuis')" id="nav-kuis" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        <span>Kuis & Tugas Interaktif</span>
+                    </button>
+                    <button onclick="switchTab('siswa')" id="nav-siswa" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span>Siswa & Penilaian</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Kartu Profil Guru di Bawah Sidebar -->
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60 flex items-center gap-3">
+                    <img src="https://placehold.co/100x100/2563eb/ffffff?text=PF" alt="Foto Profil Guru" class="w-10 h-10 rounded-full object-cover ring-2 ring-white shadow-xs">
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-slate-800 truncate">Pak Fiz</p>
+                        <p class="text-xs text-slate-500 truncate">Guru Informatika, TKJ, DVVE & PMJ</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            
+            <!-- Header Atas -->
+            <header class="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-8 sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-800">Dashboard Ringkasan</h1>
+                        <p id="current-date" class="text-xs text-slate-500 hidden sm:block">Senin, 14 Desember 2026 • Semester Ganjil</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Status Tahun Ajaran -->
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-warm-50 text-warm-600 border border-warm-100">
+                        <span class="w-2 h-2 rounded-full bg-warm-500 animate-pulse"></span>
+                        TA 2026/2027 Aktif
+                    </span>
+                    <button onclick="showToast('Semua data tersinkronisasi otomatis secara lokal.', 'info')" class="p-2.5 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-brand-600 transition-colors relative" title="Notifikasi">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span class="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Area Konten Dinamis (Scrollable) -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-8">
+                <div class="max-w-7xl mx-auto space-y-6">
+
+                    <!-- ==================== 1. TAB DASHBOARD ==================== -->
+                    <section id="tab-dashboard" class="tab-content space-y-6">
+                        <!-- Banner Sapaan -->
+                        <div class="bg-gradient-to-r from-brand-600 via-brand-700 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg shadow-brand-600/15 relative overflow-hidden">
+                            <div class="relative z-10 max-w-2xl">
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-medium backdrop-blur-xs mb-3">
+                                    👋 Selamat Datang Kembali, Pak Fiz!
+                                </span>
+                                <h2 class="text-2xl sm:text-3xl font-bold mb-2">Siap Menginspirasi Siswa Hari Ini?</h2>
+                                <p class="text-brand-100 text-sm sm:text-base mb-5">
+                                    Anda memiliki 3 jadwal mengajar hari ini. Rata-rata keaktifan kelas meningkat 12% minggu ini.
+                                </p>
+                                <div class="flex flex-wrap gap-3">
+                                    <button onclick="switchTab('materi')" class="px-4 py-2.5 bg-white text-brand-700 font-semibold text-sm rounded-xl hover:bg-brand-50 transition-all shadow-xs flex items-center gap-2">
+                                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                        Tambah Materi Baru
+                                    </button>
+                                    <button onclick="switchTab('kuis')" class="px-4 py-2.5 bg-brand-500/40 hover:bg-brand-500/60 text-white border border-white/20 font-medium text-sm rounded-xl transition-all flex items-center gap-2">
+                                        <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                        Uji Coba Kuis
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Dekorasi Abstrak -->
+                            <div class="hidden md:block absolute -right-10 -bottom-10 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+                            <div class="hidden md:block absolute right-12 top-6 text-white/10">
+                                <i data-lucide="book-open-check" class="w-36 h-36"></i>
+                            </div>
+                        </div>
+
+                        <!-- Kartu Statistik Ringkas -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="users" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Total Siswa Aktif</p>
+                                    <p id="stat-total-siswa" class="text-2xl font-bold text-slate-800">8</p>
+                                    <span class="text-[11px] text-emerald-600 font-medium">Kelas XI RPL / TKJ</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-50 text-warm-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="folder-open" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Modul & Materi</p>
+                                    <p id="stat-total-materi" class="text-2xl font-bold text-slate-800">4</p>
+                                    <span class="text-[11px] text-slate-400 font-medium">Siap diakses siswa</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-question" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Bank Soal Kuis</p>
+                                    <p id="stat-total-kuis" class="text-2xl font-bold text-slate-800">3</p>
+                                    <span class="text-[11px] text-indigo-600 font-medium">Mode Interaktif</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="award" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Rata-Rata Nilai</p>
+                                    <p id="stat-rata-nilai" class="text-2xl font-bold text-slate-800">85.4</p>
+                                    <span class="text-[11px] text-emerald-600 font-medium">Di atas KKM (75)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid Jadwal Mengajar & Catatan Cepat -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Jadwal Mengajar Hari Ini -->
+                            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
+                                <div class="flex items-center justify-between mb-5">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="p-2 bg-brand-50 text-brand-600 rounded-lg">
+                                            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                                        </div>
+                                        <h3 class="font-bold text-slate-800">Jadwal Mengajar Hari Ini</h3>
+                                    </div>
+                                    <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Senin</span>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <!-- Item Jadwal 1 -->
+                                    <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex items-start sm:items-center gap-4">
+                                            <div class="text-center px-3 py-1.5 bg-white rounded-lg border border-emerald-200 shrink-0">
+                                                <span class="block text-xs font-bold text-emerald-700">07:30</span>
+                                                <span class="block text-[10px] text-slate-400">09:00</span>
+                                            </div>
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <h4 class="font-semibold text-slate-800">IPA Terpadu - Sistem Tata Surya</h4>
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">Selesai</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 mt-0.5">Kelas XI RPL / TKJ • Ruang Lab IPA 1</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="switchTab('siswa')" class="text-xs font-medium text-emerald-700 hover:underline self-end sm:self-center">
+                                            Cek Presensi →
+                                        </button>
+                                    </div>
+
+                                    <!-- Item Jadwal 2 -->
+                                    <div class="p-4 rounded-xl border border-brand-200 bg-brand-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex items-start sm:items-center gap-4">
+                                            <div class="text-center px-3 py-1.5 bg-brand-600 text-white rounded-lg shrink-0 shadow-xs">
+                                                <span class="block text-xs font-bold">09:30</span>
+                                                <span class="block text-[10px] text-brand-100">11:00</span>
+                                            </div>
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <h4 class="font-semibold text-slate-800">Matematika - Teorema Pythagoras</h4>
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-warm-100 text-warm-700 rounded-full">Berlangsung</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 mt-0.5">Kelas XI TKJ 2 • Ruang Kelas 04</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="switchTab('materi')" class="px-3 py-1.5 bg-brand-600 text-white text-xs font-medium rounded-lg hover:bg-brand-700 transition-colors self-end sm:self-center">
+                                            Buka Materi
+                                        </button>
+                                    </div>
+
+                                    <!-- Item Jadwal 3 -->
+                                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="flex items-start sm:items-center gap-4">
+                                            <div class="text-center px-3 py-1.5 bg-white rounded-lg border border-slate-200 shrink-0">
+                                                <span class="block text-xs font-bold text-slate-700">13:00</span>
+                                                <span class="block text-[10px] text-slate-400">14:30</span>
+                                            </div>
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <h4 class="font-semibold text-slate-800">Evaluasi Kuis Harian IPA</h4>
+                                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-200 text-slate-600 rounded-full">Berikutnya</span>
+                                                </div>
+                                                <p class="text-xs text-slate-500 mt-0.5">Kelas XI RPL / TKJ • Ujian Berbasis Web</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="switchTab('kuis')" class="text-xs font-medium text-brand-600 hover:underline self-end sm:self-center">
+                                            Siapkan Kuis →
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Agenda & Pengingat Guru -->
+                            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center gap-2.5 mb-4">
+                                        <div class="p-2 bg-warm-50 text-warm-600 rounded-lg">
+                                            <i data-lucide="sticky-note" class="w-5 h-5"></i>
+                                        </div>
+                                        <h3 class="font-bold text-slate-800">Agenda & Pengingat</h3>
+                                    </div>
+                                    <ul id="agenda-list" class="space-y-2.5 text-sm">
+                                        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                            <input type="checkbox" checked class="mt-1 rounded text-brand-600 focus:ring-brand-500">
+                                            <span class="text-slate-400 line-through">Unggah modul PDF Informatika & TKJ</span>
+                                        </li>
+                                        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                            <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500">
+                                            <span class="text-slate-700">Koreksi praktik subnetting & konfigurasi PMJ</span>
+                                        </li>
+                                        <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                            <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500">
+                                            <span class="text-slate-700">Review proyek video editing DVVE pukul 15:00</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="mt-5 pt-4 border-t border-slate-100">
+                                    <form onsubmit="addAgenda(event)" class="flex gap-2">
+                                        <input type="text" id="agenda-input" placeholder="Tulis catatan baru..." required class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                                        <button type="submit" class="p-2 bg-warm-500 hover:bg-warm-600 text-white rounded-xl transition-colors" title="Tambah">
+                                            <i data-lucide="plus" class="w-4 h-4"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 2. TAB MATERI PEMBELAJARAN ==================== -->
+                    <section id="tab-materi" class="tab-content hidden space-y-6">
+                        <!-- Header & Filter Materi -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Repositori Materi Pembelajaran</h2>
+                                <p class="text-sm text-slate-500">Kelola modul bacaan, tautan video pembelajaran, dan ringkasan materi.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <select id="filter-mapel" onchange="renderMateri()" class="text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-brand-500">
+                                    <option value="Semua">Semua Mata Pelajaran</option>
+                                    <option value="Informatika">Informatika</option>
+                                    <option value="TKJ">TKJ</option>
+                                    <option value="DVVE">DVVE</option>
+                                    <option value="PMJ">PMJ</option>
+                                </select>
+                                <button onclick="openModalMateri()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-all flex items-center gap-2">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    Tambah Materi
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Kartu Materi -->
+                        <div id="materi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Diisi via JavaScript -->
+                        </div>
+                    </section>
+
+                    <!-- ==================== 3. TAB KUIS & TUGAS INTERAKTIF ==================== -->
+                    <section id="tab-kuis" class="tab-content hidden space-y-6">
+                        <!-- Mode Switcher (Pembuat Soal vs Pratinjau Siswa) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Kuis & Evaluasi Interaktif</h2>
+                                <p class="text-sm text-slate-500">Buat soal pilihan ganda dan langsung simulasikan tampilan pengerjaan siswa.</p>
+                            </div>
+                            <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-center">
+                                <button onclick="switchQuizMode('builder')" id="btn-mode-builder" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-xs transition-all flex items-center gap-1.5">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                    Kelola Soal (<span id="quiz-count-badge">3</span>)
+                                </button>
+                                <button onclick="switchQuizMode('preview')" id="btn-mode-preview" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                    Pratinjau Siswa
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- A. PANEL PEMBUAT SOAL (BUILDER) -->
+                        <div id="quiz-builder-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <!-- Form Tambah Soal -->
+                            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs h-fit">
+                                <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <i data-lucide="plus-square" class="w-5 h-5 text-brand-600"></i>
+                                    Buat Pertanyaan Baru
+                                </h3>
+                                <form onsubmit="addQuizQuestion(event)" class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pertanyaan Soal</label>
+                                        <textarea id="q-text" rows="3" required placeholder="Contoh: Planet terbesar dalam sistem tata surya kita adalah..." class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></textarea>
+                                    </div>
+                                    <div class="space-y-2.5">
+                                        <label class="block text-xs font-semibold text-slate-600">Pilihan Jawaban</label>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center text-slate-600">A</span>
+                                            <input type="text" id="q-opt-0" required placeholder="Pilihan A" class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center text-slate-600">B</span>
+                                            <input type="text" id="q-opt-1" required placeholder="Pilihan B" class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center text-slate-600">C</span>
+                                            <input type="text" id="q-opt-2" required placeholder="Pilihan C" class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-7 h-7 rounded-lg bg-slate-100 text-xs font-bold flex items-center justify-center text-slate-600">D</span>
+                                            <input type="text" id="q-opt-3" required placeholder="Pilihan D" class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kunci Jawaban Benar</label>
+                                        <select id="q-correct" class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 bg-emerald-50/50 text-emerald-800 font-medium focus:outline-none focus:border-emerald-500">
+                                            <option value="0">Pilihan A</option>
+                                            <option value="1">Pilihan B</option>
+                                            <option value="2">Pilihan C</option>
+                                            <option value="3">Pilihan D</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm rounded-xl shadow-xs transition-all">
+                                        Simpan ke Bank Soal
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Daftar Soal Tersimpan -->
+                            <div class="lg:col-span-7 space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-slate-800">Daftar Soal Aktif</h3>
+                                    <button onclick="switchQuizMode('preview')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                                        Mulai Simulasi Kuis <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                                <div id="quiz-list-container" class="space-y-3">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B. PANEL PRATINJAU / SIMULASI SISWA (PREVIEW) -->
+                        <div id="quiz-preview-panel" class="hidden max-w-3xl mx-auto">
+                            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                                <!-- Header Kuis -->
+                                <div class="bg-brand-600 p-6 text-white flex items-center justify-between">
+                                    <div>
+                                        <span class="text-xs uppercase tracking-wider text-brand-200 font-semibold">Mode Simulasi Siswa</span>
+                                        <h3 class="text-xl font-bold mt-0.5">Kuis Harian: Informatika, TKJ, DVVE & PMJ</h3>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="preview-progress-text" class="text-sm font-bold bg-white/20 px-3 py-1 rounded-full">Soal 1 / 3</span>
+                                    </div>
+                                </div>
+
+                                <!-- Badan Soal Interaktif -->
+                                <div id="quiz-interactive-body" class="p-6 sm:p-8">
+                                    <!-- Diisi via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ==================== 4. TAB DAFTAR SISWA & PENILAIAN ==================== -->
+                    <section id="tab-siswa" class="tab-content hidden space-y-6">
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Daftar Siswa & Rekap Penilaian (Kelas XI RPL / TKJ)</h2>
+                                <p class="text-sm text-slate-500">Klik langsung pada status kehadiran atau kolom nilai untuk memperbarui data secara real-time.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="relative">
+                                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input type="text" id="search-siswa" onkeyup="renderSiswa()" placeholder="Cari nama / NIS..." class="text-sm pl-9 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500 w-full sm:w-56">
+                                </div>
+                                <button onclick="openModalSiswa()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-1.5 shrink-0">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                    <span class="hidden sm:inline">Tambah Siswa</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Siswa Responsif -->
+                        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-3.5 px-5">NIS</th>
+                                            <th class="py-3.5 px-5">Nama Lengkap Siswa</th>
+                                            <th class="py-3.5 px-5 text-center">Kehadiran Hari Ini</th>
+                                            <th class="py-3.5 px-5 text-center">Nilai Tugas</th>
+                                            <th class="py-3.5 px-5 text-center">Nilai Kuis</th>
+                                            <th class="py-3.5 px-5 text-center">Nilai Akhir</th>
+                                            <th class="py-3.5 px-5 text-center">Predikat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="siswa-table-body" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Diisi via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH MATERI ==================== -->
+    <div id="modal-materi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-100 animate-fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-slate-800">Tambah Materi Pembelajaran Baru</h3>
+                <button onclick="closeModalMateri()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveMateri(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Materi / Modul</label>
+                    <input type="text" id="m-judul" required placeholder="Contoh: Pengenalan Hukum Newton" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                        <select id="m-mapel" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand-500">
+                            <option value="IPA">IPA Terpadu</option>
+                            <option value="Matematika">Matematika</option>
+                            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Konten</label>
+                        <select id="m-tipe" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-brand-500">
+                            <option value="Modul Bacaan">Modul Bacaan</option>
+                            <option value="Video Pembelajaran">Video Pembelajaran</option>
+                            <option value="Catatan Ringkas">Catatan Ringkas</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ringkasan / Isi Materi</label>
+                    <textarea id="m-deskripsi" rows="4" required placeholder="Tuliskan deskripsi singkat, poin-poin penting, atau catatan pembelajaran untuk siswa..." class="w-full text-sm p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalMateri()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-xs">Publikasikan Materi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL BACA DETAIL MATERI ==================== -->
+    <div id="modal-detail-materi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-xl border border-slate-100">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="detail-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-2">IPA</span>
+                    <h3 id="detail-judul" class="text-xl font-bold text-slate-900">Judul Materi</h3>
+                    <p id="detail-meta" class="text-xs text-slate-400 mt-1">Dipublikasikan pada 14 Des 2026</p>
+                </div>
+                <button onclick="closeDetailMateri()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed whitespace-pre-line mb-6" id="detail-isi">
+                Isi materi lengkap...
+            </div>
+            <div class="flex justify-end">
+                <button onclick="closeDetailMateri()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-xl">Tutup Pratinjau</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TAMBAH SISWA ==================== -->
+    <div id="modal-siswa" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">Tambah Data Siswa Baru</h3>
+                <button onclick="closeModalSiswa()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="addSiswa(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Induk Siswa (NIS)</label>
+                    <input type="text" id="s-nis" required placeholder="Contoh: 2026009" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                    <input type="text" id="s-nama" required placeholder="Contoh: Rina Marlina" class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-brand-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModalSiswa()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl">Simpan Siswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIKA APLIKASI JAVASCRIPT ==================== -->
+    <script>
+        // --- 1. STATE DATA AWAL (MOCK DATA EDUKATIF) ---
+        let materiList = [
+            {
+                id: 1,
+                judul: "Berpikir Komputasional & Struktur Data Dasar",
+                mapel: "Informatika",
+                tipe: "Modul Bacaan",
+                tanggal: "12 Des 2026",
+                deskripsi: "Membahas dekomposisi, pengenalan pola, abstraksi, dan perancangan algoritma serta penerapan struktur data array, stack, dan queue dalam pemrograman."
+            },
+            {
+                id: 2,
+                judul: "Instalasi Sistem Operasi Jaringan & Pengkabelan UTP",
+                mapel: "TKJ",
+                tipe: "Modul Bacaan",
+                tanggal: "13 Des 2026",
+                deskripsi: "Panduan praktis urutan warna kabel Straight dan Cross (TIA/EIA-568A & 568B), pengujian konektivitas LAN, serta instalasi server berbasis Linux."
+            },
+            {
+                id: 3,
+                judul: "Teknik Dasar Sinematografi, Komposisi & Color Grading",
+                mapel: "DVVE",
+                tipe: "Video Pembelajaran",
+                tanggal: "14 Des 2026",
+                deskripsi: "Materi Desain Visual dan Video Editing: aturan rule of thirds, pergerakan kamera (panning, tilting, dolly), pemotongan klip (cut-on-action), serta koreksi warna."
+            },
+            {
+                id: 4,
+                judul: "Perencanaan Topologi, Subnetting IPv4 & Manajemen VLAN",
+                mapel: "PMJ",
+                tipe: "Catatan Ringkas",
+                tanggal: "14 Des 2026",
+                deskripsi: "Perencanaan dan Manajemen Jaringan: perhitungan CIDR, pembagian segmen jaringan menggunakan VLAN pada switch manageable, serta konfigurasi routing dinamis."
+            }
+        ];
+
+        let quizQuestions = [
+            {
+                id: 101,
+                question: "Susunan urutan warna kabel jaringan tipe Straight-Through sesuai standar TIA/EIA-568B pada pin 1 dan 2 adalah...",
+                options: ["Putih Hijau - Hijau", "Putih Oranye - Oranye", "Putih Biru - Biru", "Putih Cokelat - Cokelat"],
+                correct: 1
+            },
+            {
+                id: 102,
+                question: "Dalam DVVE (Desain Visual & Video Editing), teknik menyambung dua klip saat subjek sedang melakukan gerakan agar terlihat mulus disebut...",
+                options: ["Jump Cut", "Cut on Action", "Cross Dissolve", "J-Cut"],
+                correct: 1
+            },
+            {
+                id: 103,
+                question: "Berapakah jumlah host valid yang dapat digunakan pada jaringan IPv4 dengan prefix /26 (subnet mask 255.255.255.192)?",
+                options: ["30 host", "62 host", "126 host", "254 host"],
+                correct: 1
+            },
+            {
+                id: 104,
+                question: "Pilar berpikir komputasional yang berfokus pada penyaringan detail yang tidak relevan untuk mengambil inti permasalahan disebut...",
+                options: ["Dekomposisi", "Pengenalan Pola", "Abstraksi", "Algoritma"],
+                correct: 2
+            }
+        ];
+
+        let siswaList = [
+            { id: 1, nis: "2026001", nama: "Ahmad Fauzan", hadir: "Hadir", tugas: 88, kuis: 90 },
+            { id: 2, nis: "2026002", nama: "Aisyah Putri Rahma", hadir: "Hadir", tugas: 95, kuis: 92 },
+            { id: 3, nis: "2026003", nama: "Bagas Pratama", hadir: "Izin", tugas: 78, kuis: 80 },
+            { id: 4, nis: "2026004", nama: "Citra Dewi Lestari", hadir: "Hadir", tugas: 90, kuis: 85 },
+            { id: 5, nis: "2026005", nama: "Dimas Saputra", hadir: "Hadir", tugas: 72, kuis: 76 },
+            { id: 6, nis: "2026006", nama: "Eka Nurhaliza", hadir: "Hadir", tugas: 85, kuis: 88 },
+            { id: 7, nis: "2026007", nama: "Fajar Nugroho", hadir: "Sakit", tugas: 80, kuis: 82 },
+            { id: 8, nis: "2026008", nama: "Gita Savitri", hadir: "Hadir", tugas: 92, kuis: 94 }
+        ];
+
+        // State Simulasi Kuis Siswa
+        let currentPreviewIndex = 0;
+        let userAnswers = {};
+        let quizSubmitted = false;
+
+        // --- 2. INISIALISASI HALAMAN ---
+        window.onload = function () {
+            lucide.createIcons();
+            renderMateri();
+            renderQuizBuilder();
+            renderSiswa();
+            updateDashboardStats();
+        };
+
+        // --- 3. NAVIGASI TAB & SIDEBAR ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function switchTab(tabName) {
+            // Sembunyikan semua konten tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Reset style tombol navigasi
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-brand-50', 'text-brand-700');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+            });
+
+            // Aktifkan tab terpilih
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+            activeBtn.classList.add('bg-brand-50', 'text-brand-700');
+
+            // Update Judul Header
+            const titles = {
+                dashboard: 'Dashboard Ringkasan',
+                materi: 'Manajemen Materi Pembelajaran',
+                kuis: 'Kuis & Tugas Interaktif',
+                siswa: 'Daftar Siswa & Penilaian'
+            };
+            document.getElementById('page-title').innerText = titles[tabName];
+
+            // Tutup sidebar otomatis di perangkat mobile
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    toggleSidebar();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // --- 4. SISTEM NOTIFIKASI TOAST (PENGGANTI ALERT) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-brand-600 text-white',
+                warning: 'bg-warm-600 text-white'
+            };
+
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 5. LOGIKA DASHBOARD & AGENDA ---
+        function updateDashboardStats() {
+            document.getElementById('stat-total-siswa').innerText = siswaList.length;
+            document.getElementById('stat-total-materi').innerText = materiList.length;
+            document.getElementById('stat-total-kuis').innerText = quizQuestions.length;
+            document.getElementById('quiz-count-badge').innerText = quizQuestions.length;
+
+            if (siswaList.length > 0) {
+                const totalNilai = siswaList.reduce((acc, s) => acc + ((Number(s.tugas) + Number(s.kuis)) / 2), 0);
+                const rata = (totalNilai / siswaList.length).toFixed(1);
+                document.getElementById('stat-rata-nilai').innerText = rata;
+            }
+        }
+
+        function addAgenda(e) {
+            e.preventDefault();
+            const input = document.getElementById('agenda-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const list = document.getElementById('agenda-list');
+            const li = document.createElement('li');
+            li.className = "flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100";
+            li.innerHTML = `
+                <input type="checkbox" onchange="this.nextElementSibling.classList.toggle('line-through'); this.nextElementSibling.classList.toggle('text-slate-400')" class="mt-1 rounded text-brand-600 focus:ring-brand-500">
+                <span class="text-slate-700">${text}</span>
+            `;
+            list.appendChild(li);
+            input.value = '';
+            showToast('Catatan agenda ditambahkan!');
+        }
+
+        // --- 6. LOGIKA MANAJEMEN MATERI ---
+        function renderMateri() {
+            const grid = document.getElementById('materi-grid');
+            const filter = document.getElementById('filter-mapel').value;
+            grid.innerHTML = '';
+
+            const filtered = filter === 'Semua' 
+                ? materiList 
+                : materiList.filter(m => m.mapel === filter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white p-10 rounded-2xl border border-dashed border-slate-300 text-center">
+                        <p class="text-slate-500 text-sm">Belum ada materi untuk kategori mata pelajaran ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const iconMap = {
+                    'Modul Bacaan': { icon: 'file-text', bg: 'bg-blue-50 text-brand-600' },
+                    'Video Pembelajaran': { icon: 'video', bg: 'bg-rose-50 text-rose-600' },
+                    'Catatan Ringkas': { icon: 'bookmark', bg: 'bg-amber-50 text-warm-600' }
+                };
+                const style = iconMap[item.tipe] || iconMap['Modul Bacaan'];
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all p-5 flex flex-col justify-between group";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">${item.mapel}</span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium ${style.bg}">
+                                <i data-lucide="${style.icon}" class="w-3.5 h-3.5"></i>
+                                ${item.tipe}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-base mb-2 group-hover:text-brand-600 transition-colors">${item.judul}</h3>
+                        <p class="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-4">${item.deskripsi}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">${item.tanggal}</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="deleteMateri(${item.id})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Materi">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openDetailMateri(${item.id})" class="px-3 py-1.5 bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white text-xs font-semibold rounded-lg transition-colors">
+                                Buka Materi
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function openModalMateri() {
+            document.getElementById('modal-materi').classList.remove('hidden');
+            document.getElementById('modal-materi').classList.add('flex');
+        }
+
+        function closeModalMateri() {
+            document.getElementById('modal-materi').classList.add('hidden');
+            document.getElementById('modal-materi').classList.remove('flex');
+        }
+
+        function saveMateri(e) {
+            e.preventDefault();
+            const judul = document.getElementById('m-judul').value.trim();
+            const mapel = document.getElementById('m-mapel').value;
+            const tipe = document.getElementById('m-tipe').value;
+            const deskripsi = document.getElementById('m-deskripsi').value.trim();
+
+            materiList.unshift({
+                id: Date.now(),
+                judul,
+                mapel,
+                tipe,
+                tanggal: "14 Des 2026",
+                deskripsi
+            });
+
+            e.target.reset();
+            closeModalMateri();
+            renderMateri();
+            updateDashboardStats();
+            showToast('Materi pembelajaran berhasil dipublikasikan!');
+        }
+
+        function deleteMateri(id) {
+            materiList = materiList.filter(m => m.id !== id);
+            renderMateri();
+            updateDashboardStats();
+            showToast('Materi telah dihapus.', 'warning');
+        }
+
+        function openDetailMateri(id) {
+            const item = materiList.find(m => m.id === id);
+            if (!item) return;
+            document.getElementById('detail-badge').innerText = `${item.mapel} • ${item.tipe}`;
+            document.getElementById('detail-judul').innerText = item.judul;
+            document.getElementById('detail-meta').innerText = `Dipublikasikan pada ${item.tanggal} oleh Pak Fiz`;
+            document.getElementById('detail-isi').innerText = item.deskripsi;
+
+            const modal = document.getElementById('modal-detail-materi');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDetailMateri() {
+            const modal = document.getElementById('modal-detail-materi');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 7. LOGIKA KUIS & TUGAS INTERAKTIF ---
+        function switchQuizMode(mode) {
+            const builderPanel = document.getElementById('quiz-builder-panel');
+            const previewPanel = document.getElementById('quiz-preview-panel');
+            const btnBuilder = document.getElementById('btn-mode-builder');
+            const btnPreview = document.getElementById('btn-mode-preview');
+
+            if (mode === 'builder') {
+                builderPanel.classList.remove('hidden');
+                previewPanel.classList.add('hidden');
+                btnBuilder.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-xs transition-all flex items-center gap-1.5";
+                btnPreview.className = "px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5";
+            } else {
+                builderPanel.classList.add('hidden');
+                previewPanel.classList.remove('hidden');
+                btnPreview.className = "px-4 py-2 rounded-lg text-xs font-semibold bg-white text-brand-700 shadow-xs transition-all flex items-center gap-1.5";
+                btnBuilder.className = "px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5";
+                startQuizPreview();
+            }
+            lucide.createIcons();
+        }
+
+        function renderQuizBuilder() {
+            const container = document.getElementById('quiz-list-container');
+            container.innerHTML = '';
+
+            if (quizQuestions.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-sm text-slate-500">Belum ada soal. Silakan buat pertanyaan pertama di samping!</div>`;
+                return;
+            }
+
+            const letters = ['A', 'B', 'C', 'D'];
+            quizQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs";
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                            <p class="text-sm font-semibold text-slate-800">${q.question}</p>
+                        </div>
+                        <button onclick="deleteQuizQuestion(${q.id})" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg shrink-0" title="Hapus Soal">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-8">
+                        ${q.options.map((opt, i) => `
+                            <div class="text-xs px-3 py-2 rounded-xl border ${i === q.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold' : 'bg-slate-50 border-slate-100 text-slate-600'} flex items-center justify-between">
+                                <span><strong>${letters[i]}.</strong> ${opt}</span>
+                                ${i === q.correct ? '<i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i>' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function addQuizQuestion(e) {
+            e.preventDefault();
+            const question = document.getElementById('q-text').value.trim();
+            const options = [
+                document.getElementById('q-opt-0').value.trim(),
+                document.getElementById('q-opt-1').value.trim(),
+                document.getElementById('q-opt-2').value.trim(),
+                document.getElementById('q-opt-3').value.trim()
+            ];
+            const correct = parseInt(document.getElementById('q-correct').value);
+
+            quizQuestions.push({
+                id: Date.now(),
+                question,
+                options,
+                correct
+            });
+
+            e.target.reset();
+            renderQuizBuilder();
+            updateDashboardStats();
+            showToast('Soal pilihan ganda berhasil ditambahkan!');
+        }
+
+        function deleteQuizQuestion(id) {
+            quizQuestions = quizQuestions.filter(q => q.id !== id);
+            renderQuizBuilder();
+            updateDashboardStats();
+            showToast('Soal dihapus dari bank soal.', 'warning');
+        }
+
+        // --- PRATINJAU INTERAKTIF KUIS ---
+        function startQuizPreview() {
+            currentPreviewIndex = 0;
+            userAnswers = {};
+            quizSubmitted = false;
+            renderQuizPreviewStep();
+        }
+
+        function renderQuizPreviewStep() {
+            const body = document.getElementById('quiz-interactive-body');
+            const progressText = document.getElementById('preview-progress-text');
+
+            if (quizQuestions.length === 0) {
+                progressText.innerText = "0 Soal";
+                body.innerHTML = `<p class="text-center text-slate-500 py-8">Belum ada soal untuk disimulasikan. Tambahkan soal terlebih dahulu.</p>`;
+                return;
+            }
+
+            // Tampilan Hasil Akhir Jika Sudah Submit
+            if (quizSubmitted) {
+                progressText.innerText = "Selesai";
+                let correctCount = 0;
+                quizQuestions.forEach((q, idx) => {
+                    if (userAnswers[idx] === q.correct) correctCount++;
+                });
+                const score = Math.round((correctCount / quizQuestions.length) * 100);
+
+                body.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center ${score >= 75 ? 'bg-emerald-100 text-emerald-600' : 'bg-warm-100 text-warm-600'}">
+                            <i data-lucide="trophy" class="w-10 h-10"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-2xl font-bold text-slate-800">Skor Simulasi: ${score} / 100</h4>
+                            <p class="text-sm text-slate-500 mt-1">Anda menjawab benar <strong>${correctCount}</strong> dari <strong>${quizQuestions.length}</strong> pertanyaan.</p>
+                        </div>
+                        <div class="pt-4 flex justify-center gap-3">
+                            <button onclick="startQuizPreview()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                                Ulangi Simulasi
+                            </button>
+                            <button onclick="switchQuizMode('builder')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-colors">
+                                Kembali ke Editor
+                            </button>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Tampilan Pertanyaan Aktif
+            const q = quizQuestions[currentPreviewIndex];
+            progressText.innerText = `Soal ${currentPreviewIndex + 1} / ${quizQuestions.length}`;
+            const letters = ['A', 'B', 'C', 'D'];
+
+            body.innerHTML = `
+                <div class="space-y-6">
+                    <div>
+                        <span class="text-xs font-semibold text-brand-600 uppercase tracking-wider">Pertanyaan ${currentPreviewIndex + 1}</span>
+                        <h4 class="text-lg font-bold text-slate-800 mt-1 leading-snug">${q.question}</h4>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${q.options.map((opt, idx) => {
+                            const isSelected = userAnswers[currentPreviewIndex] === idx;
+                            return `
+                                <button onclick="selectQuizOption(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${isSelected ? 'border-brand-600 bg-brand-50/70 text-brand-900' : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50 text-slate-700'}">
+                                    <span class="w-8 h-8 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                                        ${letters[idx]}
+                                    </span>
+                                    <span class="text-sm font-medium">${opt}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <button onclick="prevQuizQuestion()" ${currentPreviewIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none">
+                            ← Sebelumnya
+                        </button>
+                        ${currentPreviewIndex < quizQuestions.length - 1 ? `
+                            <button onclick="nextQuizQuestion()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-xs">
+                                Selanjutnya →
+                            </button>
+                        ` : `
+                            <button onclick="submitQuizPreview()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-xs">
+                                Selesai & Lihat Skor
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(optIdx) {
+            userAnswers[currentPreviewIndex] = optIdx;
+            renderQuizPreviewStep();
+        }
+
+        function nextQuizQuestion() {
+            if (currentPreviewIndex < quizQuestions.length - 1) {
+                currentPreviewIndex++;
+                renderQuizPreviewStep();
+            }
+        }
+
+        function prevQuizQuestion() {
+            if (currentPreviewIndex > 0) {
+                currentPreviewIndex--;
+                renderQuizPreviewStep();
+            }
+        }
+
+        function submitQuizPreview() {
+            quizSubmitted = true;
+            renderQuizPreviewStep();
+            showToast('Simulasi kuis selesai! Skor berhasil dihitung.');
+        }
+
+        // --- 8. LOGIKA DAFTAR SISWA & PENILAIAN ---
+        function renderSiswa() {
+            const tbody = document.getElementById('siswa-table-body');
+            const keyword = document.getElementById('search-siswa').value.toLowerCase();
+            tbody.innerHTML = '';
+
+            const filtered = siswaList.filter(s => 
+                s.nama.toLowerCase().includes(keyword) || s.nis.includes(keyword)
+            );
+
+            filtered.forEach(siswa => {
+                const nilaiAkhir = ((Number(siswa.tugas) + Number(siswa.kuis)) / 2).toFixed(1);
+                let predikat = { label: 'A (Sangat Baik)', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+                if (nilaiAkhir < 75) predikat = { label: 'C (Perlu Bimbingan)', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+                else if (nilaiAkhir < 85) predikat = { label: 'B (Baik)', cls: 'bg-blue-50 text-brand-700 border-blue-200' };
+
+                const statusColors = {
+                    'Hadir': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    'Izin': 'bg-amber-100 text-amber-800 border-amber-200',
+                    'Sakit': 'bg-blue-100 text-blue-800 border-blue-200',
+                    'Alpa': 'bg-rose-100 text-rose-800 border-rose-200'
+                };
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 font-mono text-xs text-slate-500">${siswa.nis}</td>
+                    <td class="py-3.5 px-5 font-semibold text-slate-800">${siswa.nama}</td>
+                    <td class="py-3.5 px-5 text-center">
+                        <select onchange="updateAttendance(${siswa.id}, this.value)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${statusColors[siswa.hadir]}">
+                            <option value="Hadir" ${siswa.hadir === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                            <option value="Izin" ${siswa.hadir === 'Izin' ? 'selected' : ''}>Izin</option>
+                            <option value="Sakit" ${siswa.hadir === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                            <option value="Alpa" ${siswa.hadir === 'Alpa' ? 'selected' : ''}>Alpa</option>
+                        </select>
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        <input type="number" min="0" max="100" value="${siswa.tugas}" onchange="updateGrade(${siswa.id}, 'tugas', this.value)" class="w-16 text-center text-sm font-medium py-1 rounded-lg border border-slate-200 focus:border-brand-500 focus:outline-none">
+                    </td>
+                    <td class="py-3.5 px-5 text-center">
+                        <input type="number" min="0" max="100" value="${siswa.kuis}" onchange="updateGrade(${siswa.id}, 'kuis', this.value)" class="w-16 text-center text-sm font-medium py-1 rounded-lg border border-slate-200 focus:border-brand-500 focus:outline-none">
+                    </td>
+                    <td class="py-3.5 px-5 text-center font-bold text-slate-800">${nilaiAkhir}</td>
+                    <td class="py-3.5 px-5 text-center">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border ${predikat.cls}">
+                            ${predikat.label}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateAttendance(id, status) {
+            const siswa = siswaList.find(s => s.id === id);
+            if (siswa) {
+                siswa.hadir = status;
+                renderSiswa();
+                showToast(`Status kehadiran ${siswa.nama} diubah menjadi ${status}.`, 'info');
+            }
+        }
+
+        function updateGrade(id, field, val) {
+            let num = Math.max(0, Math.min(100, Number(val) || 0));
+            const siswa = siswaList.find(s => s.id === id);
+            if (siswa) {
+                siswa[field] = num;
+                renderSiswa();
+                updateDashboardStats();
+                showToast(`Nilai ${siswa.nama} berhasil diperbarui!`);
+            }
+        }
+
+        function openModalSiswa() {
+            document.getElementById('modal-siswa').classList.remove('hidden');
+            document.getElementById('modal-siswa').classList.add('flex');
+        }
+
+        function closeModalSiswa() {
+            document.getElementById('modal-siswa').classList.add('hidden');
+            document.getElementById('modal-siswa').classList.remove('flex');
+        }
+
+        function addSiswa(e) {
+            e.preventDefault();
+            const nis = document.getElementById('s-nis').value.trim();
+            const nama = document.getElementById('s-nama').value.trim();
+            siswaList.push({
+                id: Date.now(),
+                nis,
+                nama,
+                hadir: "Hadir",
+                tugas: 80,
+                kuis: 80
+            });
+            e.target.reset();
+            closeModalSiswa();
+            renderSiswa();
+            updateDashboardStats();
+            showToast(`Siswa ${nama} ditambahkan ke daftar kelas!`);
+        }
+    </script>
+</body>
+</html>
